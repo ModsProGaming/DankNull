@@ -3,6 +3,7 @@ package p455w0rd.danknull.network.packet;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.network.PacketBuffer;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.World;
 
 import cpw.mods.fml.common.network.internal.FMLNetworkHandler;
@@ -46,6 +47,10 @@ public class COpenGui implements IPacket {
     public IPacket executeServer(NetHandlerPlayServer handler) {
         EntityPlayer player = handler.playerEntity;
         World world = player.worldObj;
+        if (MinecraftServer.getServer() != null && MinecraftServer.getServer()
+            .isBlockProtected(world, x, y, z, player)) {
+            return null;
+        }
         FMLNetworkHandler.openGui(player, DankNull.INSTANCE, guiType.ordinal(), world, x, y, z);
 
         return null;
