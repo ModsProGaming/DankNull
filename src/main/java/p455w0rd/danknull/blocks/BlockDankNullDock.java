@@ -51,34 +51,33 @@ public class BlockDankNullDock extends BlockContainer {
         TileDankNullDock dock = (TileDankNullDock) world.getTileEntity(x, y, z);
         if (dock == null) return false;
 
-        if (MinecraftServer.getServer()
-            .isBlockProtected(world, x, y, z, player)) {
-            return false;
-        }
-
         ItemStack held = player.getHeldItem();
 
-        if (world.isRemote && dock.getDankNull() != null && !player.isSneaking()) {
-            NetworkHandler
-                .sendToServer(new COpenGui(ModGuiHandler.GUIType.DANKNULL_TE, dock.xCoord, dock.yCoord, dock.zCoord));
+        if (world.isRemote) {
+            if (dock.getDankNull() != null && !player.isSneaking()) {
+                NetworkHandler.sendToServer(
+                    new COpenGui(ModGuiHandler.GUIType.DANKNULL_TE, dock.xCoord, dock.yCoord, dock.zCoord));
+            }
             return true;
         }
 
-        if (!world.isRemote) {
-            if (dock.getDankNull() == null && ItemDankNull.isDankNull(held)) {
-                dock.setDankNull(held.copy());
-                player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
-                player.inventory.markDirty();
-                return true;
-            }
+        MinecraftServer server = MinecraftServer.getServer();
+        if (server != null && server.isBlockProtected(world, x, y, z, player)) {
+            return false;
+        }
 
-            if (held == null && dock.getDankNull() != null && player.isSneaking()) {
-                player.setCurrentItemOrArmor(0, dock.getDankNull());
-                dock.removeDankNull();
-                player.inventory.markDirty();
-                return true;
-            }
+        if (dock.getDankNull() == null && ItemDankNull.isDankNull(held)) {
+            dock.setDankNull(held.copy());
+            player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+            player.inventory.markDirty();
+            return true;
+        }
 
+        if (held == null && dock.getDankNull() != null && player.isSneaking()) {
+            player.setCurrentItemOrArmor(0, dock.getDankNull());
+            dock.removeDankNull();
+            player.inventory.markDirty();
+            return true;
         }
 
         return true;
